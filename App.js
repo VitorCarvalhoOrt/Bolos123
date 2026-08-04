@@ -1,20 +1,33 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useContext } from "react";
+import { NavigationContainer } from "@react-navigation/native";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
-export default function App() {
+import { AuthContext, AuthProvider } from "./src/contexts/AuthContext";
+import Login from "./src/screens/Login";
+import ListaProdutos from "./src/screens/ListaProdutos";
+
+const Stack = createNativeStackNavigator();
+
+function Rotas() {
+  const { usuario } = useContext(AuthContext);
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <Stack.Navigator>
+      {usuario === null ? (
+        <Stack.Screen name="Login" component={Login} />
+      ) : (
+        <Stack.Screen name="Produtos" component={ListaProdutos} />
+      )}
+    </Stack.Navigator>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+  return (
+    <NavigationContainer>
+      <AuthProvider>
+        <Rotas />
+      </AuthProvider>
+    </NavigationContainer>
+  );
+}
